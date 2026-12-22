@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo-full-1120.png" alt="ComplianceChain Logo" width="120" />
+<img src="assets/compliancechain-mark.png" alt="ComplianceChain Logo" width="140" />
 
 # ComplianceChain
 
