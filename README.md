@@ -24,18 +24,15 @@ A pre-ship compliance evidence gate for Jira: every ticket audited against curre
 
 ## Demo
 
-<div align="center">
+**Flagged — `CLSD-10` release gate FAIL** (7 blocking flags: stale SOPs, self-approvals)
 
-<img src="assets/demo/panel-flagged.png" alt="Evidence Chain Inspector on CLSD-10 showing Release gate FAIL" width="720" />
+<img src="assets/demo/panel-flagged.png" alt="Evidence Chain Inspector on CLSD-10 showing Release gate FAIL" width="900" />
 
-| | |
+| **Clean — `CLSD-14` release gate PASS** | **Rovo agent — `Audit Readiness Agent` verdict table** |
 |---|---|
 | ![](assets/demo/panel-clean.png) | ![](assets/demo/rovo-agent.png) |
 
-<br/>
 <sub>Live on <code>one-atlas-wywx.atlassian.net</code> — narrated demo video: YouTube link coming soon.</sub>
-
-</div>
 
 ---
 
