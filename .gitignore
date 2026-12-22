@@ -2,3 +2,7 @@ node_modules/
 .idea/
 
 /.forge/
+
+# demo media stays uncommitted (eval gate G5)
+demo/video/
+demo/shots/

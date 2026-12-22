@@ -1,0 +1,257 @@
+/* @theme compliancechain */
+/* ComplianceChain — pitch theme derived from projects/compliancechain/DESIGN.md
+  Obsidian #07080A · acid-lime #C8FF00 · Chakra Petch / IBM Plex
+  Sparse, narrator-led slides. Zero-radius slabs, HUD ticks on real captures only. */
+
+@font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans.woff2") format("woff2"); font-weight: 100 700; font-style: normal; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+
+:root {
+  --cc-bg: #07080A;
+  --cc-text: #F4F6F5;
+  --cc-muted: #9BA59E;
+  --cc-dim: #6B756F;
+  --cc-border: #262B33;
+  --cc-outline: #4A525D;
+  --cc-lime: #C8FF00;
+  --cc-error: #FF453A;
+  --cc-display: "Chakra Petch", sans-serif;
+  --cc-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --cc-mono: "IBM Plex Mono", monospace;
+}
+
+section {
+  width: 1280px;
+  height: 720px;
+  padding: 0;
+  margin: 0;
+  background: var(--cc-bg);
+  color: var(--cc-text);
+  font-family: var(--cc-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: left;
+  overflow: hidden;
+  position: relative;
+  letter-spacing: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 72px 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.slide.center { align-items: center; text-align: center; }
+.logo-slide { align-items: center; }
+
+/* logo */
+.cover-lockup { display: flex; align-items: center; gap: 20px; }
+.cover-lockup img { display: block; height: 88px; width: auto; }
+.cover-lockup .wordmark {
+  font-family: var(--cc-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1;
+  color: var(--cc-text);
+}
+
+/* thesis / statement */
+.thesis,
+.close-line {
+  font-family: var(--cc-display);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.8px;
+  margin: 0;
+  max-width: 1060px;
+}
+.thesis .accent,
+.close-line .accent { color: var(--cc-lime); }
+.sub {
+  font-family: var(--cc-sans);
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--cc-muted);
+  margin: 28px 0 0;
+  max-width: 900px;
+}
+.statement {
+  font-family: var(--cc-display);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.6px;
+  margin: 0;
+  max-width: 1112px;
+}
+.statement .status { color: var(--cc-error); }
+.statement-sub {
+  font-family: var(--cc-sans);
+  font-size: 28px;
+  line-height: 1.45;
+  color: var(--cc-muted);
+  margin: 28px 0 0;
+  max-width: 920px;
+}
+
+/* four failures */
+.fail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px 88px;
+  width: 100%;
+}
+.fail-item {
+  font-family: var(--cc-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.2px;
+  color: var(--cc-text);
+}
+
+/* equation */
+.eq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  text-align: center;
+}
+.eq-terms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-family: var(--cc-display);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.eq-op { font-size: 34px; color: var(--cc-dim); font-weight: 400; }
+.eq-result {
+  font-family: var(--cc-display);
+  font-size: 70px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.05;
+  color: var(--cc-lime);
+}
+.eq-result .op { color: var(--cc-muted); font-weight: 500; margin-right: 10px; }
+
+/* how it works */
+.how-arch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 24px 32px;
+  width: 100%;
+  margin: 48px 0 0;
+}
+.how-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.how-top {
+  font-family: var(--cc-mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cc-lime);
+  margin: 0;
+}
+.how-bottom {
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--cc-muted);
+  margin: 14px 0 0;
+}
+
+/* start here + real capture */
+.start-grid {
+  display: grid;
+  grid-template-columns: 470px 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.start-title {
+  font-family: var(--cc-mono);
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  margin: 0 0 26px;
+  color: var(--cc-text);
+}
+.start-lines { display: flex; flex-direction: column; gap: 16px; }
+.start-line {
+  font-family: var(--cc-sans);
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--cc-muted);
+  margin: 0;
+}
+.start-line strong { color: var(--cc-text); font-weight: 600; }
+.start-line .mark { color: var(--cc-lime); font-weight: 600; }
+.shot-frame {
+  border: 1px solid var(--cc-border);
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+}
+.shot-frame::before,
+.shot-frame::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+.shot-frame::before { top: 0; left: 0; border-top: 1px solid var(--cc-outline); border-left: 1px solid var(--cc-outline); }
+.shot-frame::after { bottom: 0; right: 0; border-bottom: 1px solid var(--cc-outline); border-right: 1px solid var(--cc-outline); }
+.shot-frame img { display: block; width: 100%; height: auto; }
+
+/* agent */
+.agent-title {
+  font-family: var(--cc-display);
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--cc-text);
+  max-width: 1040px;
+}
+.agent-shot { width: 800px; margin-top: 44px; }
+
+
+/* closing */
+.close-tag {
+  font-family: var(--cc-mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cc-lime);
+  margin: 36px 0 0;
+}
