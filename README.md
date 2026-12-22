@@ -26,12 +26,10 @@ A pre-ship compliance evidence gate for Jira: every ticket audited against curre
 
 <div align="center">
 
-| | |
-|---|---|
-| ![](assets/gallery/02-panel-flagged.png) | ![](assets/gallery/03-panel-clean.png) |
-| **Release gate: FAIL** with cited flags | **Release gate: PASS** on a clean ticket |
-| ![](assets/gallery/04-rovo-agent.png) | ![](assets/gallery/05-architecture.png) |
-| **Rovo agent summarizes the verdict** | **Architecture overview** |
+| | | |
+|---|---|---|
+| ![](assets/demo/panel-flagged.png) | ![](assets/demo/panel-clean.png) | ![](assets/demo/rovo-agent.png) |
+| **Release gate: FAIL** on `CLSD-10` | **Release gate: PASS** on `CLSD-14` | **Audit Readiness Agent in Rovo Chat** |
 
 <br/>
 <sub>Live on <code>one-atlas-wywx.atlassian.net</code> — narrated demo video: YouTube link coming soon.</sub>
