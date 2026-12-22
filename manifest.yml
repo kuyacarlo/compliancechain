@@ -6,7 +6,7 @@ modules:
         function: resolver
       render: native
       title: Evidence Chain
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: https://raw.githubusercontent.com/kuyacarlo/compliancechain/main/assets/logo-icon.svg
 
   action:
     - key: get-release-evidence
