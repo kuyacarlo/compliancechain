@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/compliancechain-mark.png" alt="ComplianceChain Logo" width="140" />
+<img src="assets/logo-icon.png" alt="ComplianceChain Logo" width="120" />
 
 # ComplianceChain
 
@@ -26,10 +26,14 @@ A pre-ship compliance evidence gate for Jira: every ticket audited against curre
 
 <div align="center">
 
-| | | |
-|---|---|---|
-| ![](assets/demo/panel-flagged.png) | ![](assets/demo/panel-clean.png) | ![](assets/demo/rovo-agent.png) |
-| **Release gate: FAIL** on `CLSD-10` | **Release gate: PASS** on `CLSD-14` | **Audit Readiness Agent in Rovo Chat** |
+<img src="assets/demo/panel-flagged.png" alt="Evidence Chain Inspector on CLSD-10 showing Release gate FAIL" width="720" />
+
+**Release gate: FAIL** on `CLSD-10`
+
+| | |
+|---|---|
+| ![](assets/demo/panel-clean.png) | ![](assets/demo/rovo-agent.png) |
+| **Release gate: PASS** on `CLSD-14` | **Audit Readiness Agent in Rovo Chat** |
 
 <br/>
 <sub>Live on <code>one-atlas-wywx.atlassian.net</code> — narrated demo video: YouTube link coming soon.</sub>
