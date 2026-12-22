@@ -1,0 +1,20 @@
+{
+  "zoom": "1.25",
+  "part1": {
+    "coldOpenT0": 21.79,
+    "coldOpenT1": 24.59,
+    "panelHeaderT0": 26.22,
+    "panelBottomT1": 34.26,
+    "beforeClickT": 36.19,
+    "askClickT": 36.27,
+    "afterClickT": 37.84,
+    "rovoReadyT0": 59.3,
+    "rovoReadyT1": 64.52,
+    "file": "/home/kaoru/projects/codegeist-2026/projects/compliancechain/demo/video/raw-v2-part1.webm"
+  },
+  "part2": {
+    "cleanT0": 20.6,
+    "cleanT1": 25.01,
+    "file": "/home/kaoru/projects/codegeist-2026/projects/compliancechain/demo/video/raw-v2-part2.webm"
+  }
+}

@@ -1,0 +1,973 @@
+Codegeist 2026 Solo Strategy: Ranked
+App Ideas, Platform Realities, and
+Execution Blueprint
+As a solo developer entering Codegeist 2026, your highest-expected-value play is
+DecisionGuard (Apps for Software Teams)—a Forge-native decision provenance and
+drift-detection app that combines Teamwork Graph, a rovo:agent with reusable rovo:skill
+playbooks, and rovo:mcp tools to catch when Jira tickets or AI coding agents contradict prior
+Confluence architectural decisions1. Runners-up ComplianceChain (Apps for Specialized
+Industries) and DealBlocker Radar (Apps for Business Teams) offer strong alternatives in
+potentially less crowded categories while targeting the same organizational-context moat1.
+Although you framed this as a ~6-week build, note that today is December 5, 2026 and the
+official Devpost deadline is December 22, 2026 at 12:00 PM PST, leaving roughly 17 calendar
+days—which makes keeping your entire architecture inside serverless Forge modules
+mandatory4.
+Two competition rules and operational realities should shape your architecture from day one.
+First, official rules allow a single submission to win at most one Grand Prize ($15,000,
+$8,000, or 5, 000)𝑎𝑛𝑑𝑜𝑛𝑒𝐵𝑜𝑛𝑢𝑠𝑃𝑟𝑖𝑧𝑒(1,500), so stacking Rovo Agents, Atlassian MCP, and
+Teamwork Graph inside one cohesive product hedges your odds across three $1,500 pools
+without external infrastructure4. Second, skip the Best Marketplace Published App bonus:
+official Atlassian guidelines estimate 10–15 business days for approval (with 5–10 business days
+just to start review), while a single-vendor tracking report on goingstellar.ro (n=17 dated
+submissions from August–November 2026) observed a 14-day median review time (ranging up
+to 31 days) and 64% rejections across 66 submission events largely due to setup and
+verification friction, and an r/atlassian developer reported waiting 40–45 days before a timeout
+rejection7.
+
+Research Synthesis: What Wins Codegeist and What
+Breaks on Forge
+Studying Codegeist 2024 and 2025 winners shows a consistent pattern: judges reward
+workflow-embedded operational apps over generic AI chat wrappers12. In 2025, category and
+bonus winners such as Frank (HR profiles and onboarding turning Confluence docs into Jira
+tasks with strict permissions), FleetOps (structured incident capture and coordination),
+Sherlock Sync (linking code changes to living docs), PitStop (bulk intent actioning on
+comments), and Immutable Ledger for Jira succeeded because they solved concrete
+coordination failures close to Atlassian's native storage and permission model12. In 2024,
+Runbook Rabbit won both High-Velocity Service Management and Best Rovo Integration by
+
+tying JSM request types directly to runbooks and actionable next steps14.
+Practitioner discussions across Reddit and Hacker News confirm that lost decision
+provenance—not a shortage of AI text summaries—is the acute context gap teams struggle
+with daily. On r/agile, developers describe new hires spending months reconstructing "why did
+we choose this architecture? Why was that feature cut?" from buried threads15. On
+r/programming and r/ExperiencedDevs, engineers report documentation going "stale 100% of
+the time" because follow-up doc tasks never get prioritized and context gets lost16. On Hacker
+News, practitioners highlight the "search as a context switch" tax across the
+Jira/Slack/Confluence split and emphasize that specifying intent and constraints matters even
+more when teams ship AI-assisted code18.
+At the same time, official Forge documentation and developer community reports reveal
+critical technical constraints you must engineer around in a short solo sprint:
+Capability
+
+Status (Late 2026)
+
+Solo Build
+Advantage
+
+Critical Gotcha /
+Failure Mode
+
+rovo:agent + action
+
+Stable / GA3
+
+Runs in Rovo Chat,
+/ai editor toolbars,
+Automation, and
+Forge Bridge;
+serverless3
+
+Automation-trigger
+ed agents cannot
+invoke CREATE,
+UPDATE, DELETE, or
+TRIGGER actions
+(GET only); 5 MB
+action dependency
+limit; never trust
+LLM inputs for
+auth—read
+accountId from
+context21.
+
+rovo:skill
+
+Preview (Oct 2,
+2026)3
+
+Packages reusable
+SKILL.md playbooks
+and tool
+dependencies;
+explicitly eligible for
+Best Agents bonus4
+
+A community bug
+report noted Studio
+agents exposing all
+app actions when
+one skill was
+attached; explicitly
+declare skills on
+your rovo:agent
+and test scoping3.
+
+rovo:mcp
+
+Preview (Oct 2,
+2026)2
+
+Exposes up to 50
+Forge actions as
+
+Max 1 rovo:mcp
+module per app;
+
+MCP tools
+(https://mcp.atlassia
+n.com/forge/...) to
+Cursor, Claude, and
+Rovo Studio2
+
+external MCP
+access is disabled
+by default and
+requires a site/org
+admin to enable it
+under Atlassian
+Admin > Connected
+apps2.
+
+rovo:agentConnect
+or
+
+GA reported Sep
+28, 202622
+
+Connects remote
+A2A 1.0 agents to
+Jira for ticket
+assignment and
+@mentions25
+
+High solo risk:
+requires hosting an
+external A2A 1.0
+server, enforces a
+55-second runtime
+cap, non-prod apps
+can fail for
+non-contributor
+testers, disables
+@mention on the
+app system user,
+and community
+posts cited
+EAP/FRGEAP-2077
+validation blocks25.
+
+Teamwork Graph
+API
+
+Preview (Oct 15,
+2026)6
+
+Single GraphQL
+endpoint
+(api.asUser().reques
+tTeamworkGraph())
+traversing users,
+teams, goals, Jira
+issues, and
+Confluence pages29
+
+Silent failure traps:
+raw request-time
+Cypher is refused;
+missing any
+intermediate
+read:graph:<type>:<
+product> scope
+silently returns
+empty rows;
+unnamed queries
+return HTTP 200
+DataFetchingExcept
+ion (must use
+company_operation
+); a leanzero.net
+test hit zero-row
+rate limits around
+
+128 calls/20s;
+requires Jira site +
+org admin consent6.
+Rovo Licensing &
+Dev Sites
+
+Paid plans / trials6
+
+Free Standard or
+Premium Cloud trial
+sites unlock Rovo
+for development
+and demo
+recording6
+
+Rovo Chat/Agents
+are absent on
+classic free *-dev
+sites, and a
+community report
+noted
+rovo.isEnabled()
+can return true
+even when Rovo is
+inactive6.
+
+Because official rules confirm that rovo:agent, rovo:skill, and rovo:action modules qualify for
+Best Agents - Rovo/Assignable agents4, you can compete for that bonus cleanly without
+taking on rovo:agentConnector hosting risk. To move faster during the sprint, Atlassian's official
+atlassian/forge-skills plugin provides Forge MCP and Atlassian Design System MCP tooling for
+scaffolding and manifest validation34.
+
+Ranked Shortlist of 6 Solo-Feasible App Ideas
+All six concepts below avoid saturated categories (KPI dashboards, meeting summarizers,
+generic chatbots) and rely on organizational context—who decided what, why, and what
+depends on it—as the core moat1. Each idea is scored 1–5 across Real, Large, Significant,
+Relevant, and Urgent (25 points max) and ranked by problem strength, solo execution risk, and
+category positioning.
+Rank
+
+App Name
+
+Category
+
+Stackable
+Bonus
+Prizes
+
+Scores (R /
+L / S / Rel /
+U)
+
+Total
+
+1
+
+DecisionGu
+ard
+
+Software
+Teams
+
+Rovo
+Agents,
+Atlassian
+MCP,
+Teamwork
+Graph
+
+5/5/4/5/
+5
+
+24/25
+
+2
+
+Compliance
+Chain
+
+Specialized
+Industries
+
+Rovo
+Agents,
+Atlassian
+
+5/4/5/4/
+5
+
+23/25
+
+MCP,
+Teamwork
+Graph
+3
+
+DealBlocker
+Radar
+
+Business
+Teams
+
+Rovo
+Agents,
+Atlassian
+MCP,
+Teamwork
+Graph
+
+5/4/4/5/
+4
+
+22/25
+
+4
+
+BlastRadius
+
+Software
+Teams
+
+Rovo
+Agents,
+Atlassian
+MCP,
+Teamwork
+Graph
+
+4/4/4/5/
+4
+
+21/25
+
+5
+
+Incident
+Context
+Twin
+
+Software
+Teams
+
+Rovo
+Agents,
+Atlassian
+MCP,
+Teamwork
+Graph
+
+5/4/4/3/
+4
+
+20/25
+
+6
+
+Onboarding
+Graph
+Navigator
+
+Business
+Teams
+
+Rovo
+Agents,
+Teamwork
+Graph
+
+4/4/3/4/
+3
+
+18/25
+
+Rank 1 (Deep Dive): DecisionGuard — Decision Provenance and Drift
+Radar
+One-Sentence Problem Statement: Software teams keep accidentally breaking or re-arguing
+old choices because nobody can quickly see who made a rule, why they made it, or when a
+new task contradicts it.
+ICP and Anti-ICP: Built for 15–200 engineer product-engineering organizations using Jira
+Software and Confluence (often alongside AI coding IDEs such as Cursor or Claude Code)
+where architectural decisions live in Confluence ADRs and execution happens in Jira15. Not for
+solo developers, non-technical teams without written specs, or managers looking for sprint
+
+velocity charts.
+Category and Bonus Stacking: Apps for Software Teams1. Targets Best Agents (rovo:agent
++ rovo:skill + rovo:action), Best Atlassian MCP (rovo:mcp), and Best Teamwork Graph
+Integration2.
+Problem-Validation Matrix (24/25): This problem scores 5/5 Real and 5/5 Large because
+practitioner threads on r/agile, r/ExperiencedDevs, and Hacker News repeatedly cite lost
+architectural rationale, 100%-stale docs, and cross-tool search switching as daily friction15. It
+scores 4/5 Significant because violated architectural constraints create expensive rework and
+production defects even when budgets tighten. It earns 5/5 Relevant as a 100% serverless
+Forge + Rovo + TWG + MCP app aligned with AI coding workflows2, and 5/5 Urgent because AI
+coding assistants accelerate output velocity, compounding architectural drift whenever intent
+context is missing18.
+Five Whys to First-Principle Root Cause:
+1.​ Why do engineers ship tickets that contradict prior architectural choices? They start Jira
+work without checking historical Confluence ADRs.
+2.​ Why don't they check old ADRs? Searching Confluence across months of pages breaks
+workflow focus20.
+3.​ Why doesn't keyword search solve it? Jira issue titles rarely match ADR terminology, and
+Confluence pages do not reflect whether a later ticket amended them16.
+4.​ Why does silent overriding persist? Jira tracks task state (To Do to Done) while
+Confluence stores prose, with no constraint check between them.
+5.​ First-Principle Root Cause: Organizations store decisions as static documents
+detached from the active work graph, making constraint violations invisible until after
+implementation.
+Feature Scope (Max 3):
+1.​ Issue-Level Decision Ledger (Jira Issue Panel): Traverses Teamwork Graph to surface
+linked Confluence ADRs, original decision owners, and potential scope contradictions
+directly on the issue29.
+2.​ Decision Archaeologist Agent (rovo:agent + rovo:skill): Uses a SKILL.md playbook to
+trace multi-hop "why did we decide X?" questions across issues and pages and—only
+after explicit user confirmation—writes a structured ADR Amendment note3.
+3.​ Coding-Agent Drift Gate (rovo:mcp): Exposes get_decision_context and
+check_decision_conflict tools over Atlassian MCP so Cursor or Claude Desktop checks
+team constraints before generating code2.
+Solo Feasibility and Riskiest Dependency: High feasibility in ~17 days using Forge UI Kit, Forge
+Storage, and Node.js actions (comparable in scope to leanzero.net's 234-line TWG + Rovo
+reference app)6. Riskiest dependency: Teamwork Graph's strict per-object scopes and silent
+empty results if a judge's fresh site lacks an intermediate scope or hasn't finished indexing new
+demo items6. Mitigation: Build a dual-path resolver that queries Teamwork Graph first (with
+named company_operation queries, backoff retries, and a scope-health indicator) and falls
+back to Jira/Confluence REST links when graph edges are sparse6.
+
+What Judges Will Poke At: Judges will install the app on an almost empty test site and test
+empty states, permission enforcement (asUser()), and rovo:mcp setup (remembering external
+MCP requires admin opt-in)2. Ship a one-click "Seed Realistic Demo Context" button that
+creates an ADR page, a conflicting epic, and linked issues so judges can test the full workflow in
+under 90 seconds.
+30-Second Demo-Video Hook: Show a developer in Cursor starting an auth refactor; Cursor
+calls DecisionGuard via rovo:mcp, immediately halts, and cites a 4-month-old Confluence ADR
+by the Staff Engineer rejecting stateless tokens for auditability—then switch to the Jira ticket
+where DecisionGuard's panel highlights the exact same conflict in red and lets the Rovo Agent
+draft an explicit ADR Amendment.
+
+Rank 2 (Deep Dive): ComplianceChain — Pre-Ship Evidence and
+Policy-Context Gate
+One-Sentence Problem Statement: Teams in regulated industries like healthcare and finance
+waste days before releases because nobody can quickly prove that every finished task
+matches the latest safety rules and had an independent reviewer.
+ICP and Anti-ICP: Built for 25–300 person fintech, medtech, pharma, and ISO-27001/SOC2
+engineering and QA teams tracking changes in Jira/JSM and SOPs in Confluence1. Not for
+early-stage consumer startups or creative teams without formal change-control or
+separation-of-duties audits.
+Category and Bonus Stacking: Apps for Specialized Industries (where Codegeist 2025
+winners included FleetOps, YardMaster, and Compliant Workflows for Jira)1. Stacks Best
+Agents, Best Atlassian MCP, and Best Teamwork Graph Integration4.
+Problem-Validation Matrix (23/25): ComplianceChain scores 5/5 Real given documented
+Marketplace demand and prior Codegeist traction around Jira regulatory workflows and
+immutable audit trails12. It scores 4/5 Large (narrower than all software teams, yet a
+weekly/release-cycle bottleneck across regulated verticals1) and 5/5 Significant because failed
+audits block revenue and trigger fines even in downturns. It earns 4/5 Relevant (pure Forge +
+TWG + Rovo, requiring thoughtful preset templates to avoid thin domain modeling) and 5/5
+Urgent as rapid AI-assisted deployments widen audit-evidence gaps unless provenance
+checks run automatically18.
+Five Whys to First-Principle Root Cause:
+1.​ Why do regulated releases stall right before deployment? QA finds missing verification
+links, outdated SOP references, or self-approved tickets.
+2.​ Why do tickets reach release missing valid evidence? Engineers transition tickets through
+generic Jira workflows unaware of cross-product doc changes.
+3.​ Why don't native workflow validators catch it? Jira field validators inspect one ticket
+locally, not linked Confluence SOP versions or approver identity rules across products.
+4.​ Why is verification still manual? Audit evidence spans Jira issues, Confluence pages, and
+user hierarchies with no unified graph check.
+5.​ First-Principle Root Cause: Compliance validity is a cross-object graph invariant (work
+item + current policy version + independent reviewer), whereas Jira enforces only local
+
+ticket-field rules.
+Feature Scope (Max 3):
+1.​ Evidence Chain Inspector (Jira Issue/Project Panel): Queries Teamwork Graph across
+JiraWorkItem, linked ConfluencePage SOPs, and User author/reviewer identities to flag
+stale SOPs or self-approvals21.
+2.​ Rovo Audit Readiness Agent (rovo:agent + rovo:skill): Audits a release's tickets
+against a selected template (SOC2 Change Control or MedTech Design Control) and
+generates a structured Traceability Summary.
+3.​ Pre-Release MCP Gate (rovo:mcp): Exposes verify_release_evidence so release scripts
+or external AI tools check audit completeness before publishing release notes2.
+Solo Feasibility and Riskiest Dependency: High solo feasibility in Forge UI Kit + TWG + Forge
+Storage. Riskiest dependency: Heterogeneous Confluence SOP formatting across
+companies. Mitigation: Anchor checks on Confluence page labels/version timestamps plus
+deterministic accountId comparisons from Forge context21, using the Rovo Skill only for
+semantic gap summaries.
+What Judges Will Poke At: Judges will test whether an engineer can self-approve a ticket or
+link an outdated SOP and slip past the gate. Verify separation of duties deterministically using
+context.accountId rather than LLM-parsed fields21.
+30-Second Demo-Video Hook: Open a "Ready to Ship" fintech release ticket;
+ComplianceChain triggers a red Separation-of-Duties & Stale-SOP Alert because the linked
+Risk Assessment page was updated yesterday and the author also clicked approve—then one
+click runs the Rovo Audit Agent to surface the new SOP diff and route review to an
+independent QA lead.
+
+Rank 3 (Deep Dive): DealBlocker Radar — Cross-Silo Approval and
+Precedent Unblocker
+One-Sentence Problem Statement: Sales, legal, and security requests get stuck waiting in
+queues because teams don't realize someone already answered the exact same question last
+month in another ticket or policy page.
+ICP and Anti-ICP: Built for 50–500 person B2B SaaS companies running Legal, InfoSec,
+Finance, or RevOps intake queues on Jira Service Management and Confluence1. Not for pure
+software bug-tracking squads or B2C helpdesks handling repetitive password resets.
+Category and Bonus Stacking: Apps for Business Teams (aligning with 2025 winners Frank
+and Sidekick4All that connected business teams across Atlassian tools)1. Stacks Best Agents,
+Best Atlassian MCP, and Best Teamwork Graph Integration4.
+Problem-Validation Matrix (22/25): DealBlocker Radar scores 5/5 Real because cross-team
+approval friction and context fragmentation between tickets, messages, and docs are
+widespread organizational complaints20. It scores 4/5 Large across growing B2B intake teams
+and 4/5 Significant because faster deal-desk turnaround directly accelerates cash collection.
+It earns 5/5 Relevant as a clean JSM + Confluence + TWG + Rovo + MCP showcase, and 4/5
+Urgent as lean legal and security teams absorb growing review volume without proportional
+headcount growth.
+
+Five Whys to First-Principle Root Cause:
+1.​ Why do deal-desk, security, and legal requests stall for days? Reviewers treat routine
+exception requests as brand-new investigations.
+2.​ Why do they treat them as novel? They cannot see prior approved exceptions or identify
+which specialist signed off on similar terms.
+3.​ Why aren't prior decisions visible? Precedents sit inside closed JSM tickets and isolated
+Confluence memos across adjacent teams20.
+4.​ Why doesn't JSM's built-in knowledge base link solve it? Static KB search matches
+generic FAQ articles, not historical person-to-decision precedents.
+5.​ First-Principle Root Cause: Approval velocity breaks down when institutional precedent
+stays trapped inside closed siloed tickets instead of being indexed across people, teams,
+and policies.
+Feature Scope (Max 3):
+1.​ Precedent & Stall Card (JSM/Jira Issue Panel): Flags requests stalled >48 hours and
+queries Teamwork Graph across team nodes, resolved issues, and Confluence policy
+pages to rank similar past decisions29.
+2.​ Rovo Precedent & Handoff Agent (rovo:agent + rovo:skill): Summarizes prior
+Security/Legal rulings, identifies the owning SME, and drafts a pre-vetted approval brief
+for human review3.
+3.​ Deal-Desk MCP Tool (rovo:mcp): Lets an AE or RevOps lead in Claude Desktop query
+"Have we approved custom EU data-retention terms before?" and inspect cited
+Jira/Confluence precedents2.
+Solo Feasibility and Riskiest Dependency: High solo feasibility on Forge. Riskiest
+dependency: JSM + Jira cross-product scopes and cold-start emptiness on a judge's test
+instance. Mitigation: Bundle a one-click "B2B Deal Desk Demo Pack" seeder generating 6
+historical Security/Legal tickets and 2 policy pages.
+What Judges Will Poke At: Judges will immediately check whether an unauthorized sales user
+can see restricted Legal/HR tickets via Rovo or the panel. Explicitly demonstrate that
+api.asUser().requestTeamworkGraph() enforces Atlassian's native viewer permissions
+automatically29.
+30-Second Demo-Video Hook: A stalled "Enterprise Security Exception" JSM ticket sits idle
+for three days; DealBlocker Radar opens in the sidebar, uses Teamwork Graph to uncover that
+the InfoSec Lead approved the exact same clause two weeks earlier in a linked Confluence
+memo, and drafts the ready-to-approve handoff note in one click.
+
+Rank 4: BlastRadius — Cross-Team Dependency Context Before
+Change
+One-Sentence Problem Statement: Engineers accidentally break another team's feature
+because Jira doesn't warn them which teams, incidents, or company goals depend on the
+system they are about to change.
+ICP and Anti-ICP: Mid-to-large engineering orgs (50–500 engineers) using Jira, JSM, and
+Confluence across shared platform APIs or microservices. Not for small co-located startups
+
+where everyone works in one monolith.
+Category and Bonus Stacking: Apps for Software Teams1. Targets Best Agents, Best
+Atlassian MCP, and Best Teamwork Graph Integration4.
+Problem-Validation Matrix (21/25): BlastRadius scores 4/5 Real and 4/5 Large because
+hidden cross-team dependencies regularly trigger surprise regressions in multi-squad
+environments18. It scores 4/5 Significant for preventing P1 outages, 5/5 Relevant as a direct
+Teamwork Graph traversal across Team, Goal, JiraWorkItem, and JSM incidents30, and 4/5
+Urgent as AI-assisted refactoring speeds up cross-boundary edits18.
+Five Whys to First-Principle Root Cause:
+1.​ Why do platform changes break downstream teams? Engineers ship edits unaware of
+active consumers.
+2.​ Why are they unaware? Ownership and consumer lists sit in unmaintained Confluence
+service tables16.
+3.​ Why do service tables decay? Teams reorganize and ship epics without updating static
+docs.
+4.​ Why doesn't Jira catch it? Jira only tracks explicit manual "blocks/is blocked by" issue
+links.
+5.​ First-Principle Root Cause: Dependency risk resides in dynamic edges across teams,
+goals, and recent incidents rather than a single ticket's fields.
+Feature Scope (Max 3):
+1.​ Impact Topology Panel (Jira Issue Panel): Surfaces downstream teams,
+shared-component JSM incidents, and Atlassian Goals tied via Teamwork Graph30.
+2.​ Rovo Impact Scout (rovo:agent + rovo:skill): Assesses change blast radius before
+sprint commitment and drafts stakeholder pings.
+3.​ Pre-Refactor MCP Check (rovo:mcp): Lets coding agents call
+check_service_blast_radius before modifying shared contracts2.
+Solo Feasibility and Riskiest Dependency: Shippable solo, though its riskiest dependency is
+inferring real system boundaries if a judge's Jira site lacks Compass data or consistent
+components.
+What Judges Will Poke At: Judges will probe whether dependency edges come from genuine
+graph/incident relationships rather than naive keyword matching.
+
+Rank 5: Incident Context Twin — Runbook Drift Detector
+One-Sentence Problem Statement: On-call engineers waste outage minutes following
+broken fix guides because nobody updates Confluence runbooks after new deployments or
+postmortems change how the system works.
+ICP and Anti-ICP: SRE and DevOps on-call teams (10–150 engineers) handling P1/P2 incidents
+in JSM and postmortems in Confluence14. Not for internal IT helpdesks managing hardware or
+password requests.
+Category and Bonus Stacking: Apps for Software Teams1. Targets Best Agents, Best
+Atlassian MCP, and Best Teamwork Graph Integration4.
+Problem-Validation Matrix (20/25): It scores 5/5 Real and 4/5 Large based on widespread
+
+complaints about stale operational docs16, 4/5 Significant for protecting uptime and MTTR,
+and 4/5 Urgent as distributed architectures outpace manual wiki edits. However, it drops to 3/5
+Relevant strictly due to heavy Codegeist overlap: 2024 winner Runbook Rabbit and 2025
+entries DevOps Commander and PitstopX already targeted AI incident runbooks in JSM12.
+Five Whys to First-Principle Root Cause:
+1.​ Why do responders execute obsolete remediation steps? Linked Confluence runbooks
+reflect past architecture.
+2.​ Why do runbooks stay obsolete? Lessons from postmortems and hotfix tickets never
+feed back into the runbook16.
+3.​ Why don't teams update them afterward? Post-incident fatigue pushes doc cleanup
+below feature work17.
+4.​ Why doesn't JSM flag the staleness? JSM renders a static Confluence link without
+comparing timestamps or postmortem edits.
+5.​ First-Principle Root Cause: Remediation knowledge flows into closed incidents and
+postmortems while runbooks remain unlinked static pages.
+Feature Scope (Max 3):
+1.​ Runbook Freshness Panel (JSM Issue Panel): Compares the linked runbook's edit
+history against newer postmortems and incidents in Teamwork Graph29.
+2.​ Rovo Drift Agent (rovo:agent + rovo:skill): Highlights conflicting steps between the
+runbook and recent postmortems and drafts a suggested patch.
+3.​ On-Call MCP Tool (rovo:mcp): Exposes get_verified_runbook_delta to terminal/IDE
+agents during triage2.
+Solo Feasibility and Riskiest Dependency: Moderate-high solo feasibility. Riskiest
+dependency: Differentiation against prior Codegeist JSM runbook winners12.
+What Judges Will Poke At: Judges will compare this directly against Runbook Rabbit under
+the 20% Innovation criterion1.
+
+Rank 6: Onboarding Graph Navigator — Role-Aware Context Pack
+One-Sentence Problem Statement: New teammates bother busy coworkers for months
+because generic onboarding checklists don't show which active projects, past decisions, and
+experts actually matter for their role.
+ICP and Anti-ICP: Fast-growing product and ops orgs (50–300 people) onboarding new
+engineers or PMs into Jira and Confluence15. Not for low-turnover teams or HR departments
+seeking payroll/benefits tooling.
+Category and Bonus Stacking: Apps for Business Teams1. Targets Best Agents and Best
+Teamwork Graph Integration4.
+Problem-Validation Matrix (18/25): This idea scores 4/5 Real and 4/5 Large from r/agile
+onboarding struggles15, 3/5 Significant (discretionary when hiring slows), and 4/5 Relevant on
+Forge + Teamwork Graph. It scores 3/5 Urgent because Atlassian already publishes an official
+Teamwork Graph-powered Onboarding Assistant example app and Frank won 1st Place
+Business Teams in 2025 for Confluence/Jira onboarding12.
+
+Five Whys to First-Principle Root Cause:
+1.​ Why do new hires take months to ramp up? They miss the unwritten rationale behind
+current systems15.
+2.​ Why don't onboarding wikis help? Static pages decay within months16.
+3.​ Why don't HR portals solve it? HR checklists track compliance forms, not live
+engineering/product topology12.
+4.​ Why can't hires read the Jira backlog? Flat issue lists don't distinguish foundational
+decisions from transient bugs.
+5.​ First-Principle Root Cause: Ramp-up requires a role-filtered subgraph of active goals,
+key decisions, and domain owners—not a static checklist.
+Feature Scope (Max 3):
+1.​ Role Context Map (Confluence/Jira Page): Traverses Teamwork Graph from the user's
+Team node to list top active epics, key decision pages, and frequent contributors29.
+2.​ Rovo Onboarding Mentor (rovo:agent + rovo:skill): Answers "Who owns auth and why
+did we pick X?" from live graph edges3.
+3.​ 30-Day Context Digest: Generates a tailored reading list anchored to the hire's first
+assigned epic.
+Solo Feasibility and Riskiest Dependency: Very high solo feasibility, but riskiest dependency
+is low Innovation differentiation (20% of total score) given Atlassian's own onboarding sample
+app and Frank1.
+What Judges Will Poke At: Judges will ask how this meaningfully goes beyond Atlassian's
+published Teamwork Graph-powered Onboarding Assistant template30.
+
+Number 1 Pick Execution Blueprint: DecisionGuard
+Draft PRD Skeleton
+Problem: Engineering teams lose architectural intent because decisions live in static
+Confluence ADRs and buried threads while daily work happens in Jira and AI coding IDEs15.
+Developers unknowingly violate prior trade-offs or waste hours reconstructing "why did we
+build it this way?", causing rework and architectural drift15.
+Measures of Success:
+1.​ Judge Activation Time: Under 90 seconds from installation link to a populated Jira Issue
+Panel and working Rovo Agent test via the built-in Demo Context Seeder.
+2.​ Response Latency & Resilience: Issue-panel Teamwork Graph lookups complete in 1–3
+seconds (matching observed 0.8–2.6 second per-action timings in leanzero.net testing6)
+with pagination/backoff handling 25-row page limits6; multi-action Rovo Chat synthesis
+completes within 30 seconds (calibrated to observed 28–32 second multi-action
+Rovo/TWG latencies6).
+3.​ Security & Trust Accuracy: 100% of graph queries execute via
+api.asUser().requestTeamworkGraph() so unauthorized users never see restricted
+pages29, and all write actions (CREATE ADR Amendment) require human confirmation
+
+and read accountId from Forge context21.
+Scope (17-Day Solo MVP):
+●​ In Scope: Forge Jira Issue Panel (UI Kit), rovo:agent + rovo:skill (SKILL.md
+decision-archaeology playbook), 3 action modules (GET trace decision provenance, GET
+check ADR/policy conflicts, human-confirmed CREATE ADR Amendment), rovo:mcp
+exposing the 2 GET tools to Claude Desktop/Cursor, named company_operation
+Teamwork Graph GraphQL client with backoff + Jira/Confluence REST fallback, and a
+1-click Demo Context Seeder2.
+●​ Out of Scope: External rovo:agentConnector servers, Slack/GitHub external connectors,
+Marketplace listing submission, and Custom UI force-directed graph visualizations.
+Core User Stories:
+1.​ As a Software Engineer opening a Jira ticket, I want to see active Confluence decisions,
+original decision owners, and scope conflicts in the issue panel so I don't build against
+forgotten constraints15.
+2.​ As a Tech Lead reviewing a scope change, I want to ask DecisionGuard's Rovo Agent
+"Why did we choose X and what conflicts with this ticket?" and draft a linked ADR
+Amendment only upon confirmation3.
+3.​ As a Developer using Cursor or Claude Desktop, I want my coding agent to query
+DecisionGuard via Atlassian MCP (rovo:mcp) before writing code so organizational
+context guides implementation2.
+
+Suggested 90-Second Pitch Narrative ("Start Small, Go Big")
+●​ 0:00–0:20 (Start Small — The Visceral Pain): "Every developer hits this wall: you open a
+Jira ticket—or prompt Cursor to build a feature—and nobody remembers why the
+system was designed this way six months ago15. The 'why' is buried in an old Confluence
+ADR, the original owner moved teams, and stale docs never warn you before you ship
+conflicting code16."
+●​ 0:20–0:55 (The Live Demo — In-Flow Resolution): "This is DecisionGuard, running
+natively on Forge. Inside Jira, DecisionGuard queries Atlassian's Teamwork
+Graph—connecting issues, Confluence ADRs, goals, and people—to render a live
+Decision Ledger right on the ticket1. Immediately, it flags that this new caching ticket
+contradicts an approved Q2 ADR, showing who made the call and why. One click invokes
+our Rovo Agent and its Decision Archaeology Skill to explain the trade-off and draft an
+ADR Amendment3. And via rovo:mcp, Cursor checks those exact same organizational
+rules before generating a single line of code2."
+●​ 0:55–1:30 (Go Big — The Organizational Moat): "AI makes writing code 10x
+faster—which makes shipping the wrong architecture 10x easier if your agents lack
+institutional memory1. DecisionGuard turns Teamwork Graph into an active architectural
+immune system across Jira, Confluence, Rovo, and every MCP-enabled IDE—so teams
+don't just ship faster, they ship with confidence1."
+
+What NOT to Build (Anti-Patterns for Codegeist 2026)
+1.​ Do NOT build a Jira dashboard, velocity chart, or generic backlog groomer: Design
+and Innovation count for 40% of your score, and thin analytics overlays or backlog tools
+already appeared heavily in 2024 and 20251.
+2.​ Do NOT build a meeting summarizer or generic "chat with Jira/Confluence" bot:
+Judging criteria explicitly reject "a shallow wrapper or a single hardcoded demo path"1;
+Rovo handles basic Q&A natively without a custom app.
+3.​ Do NOT adopt rovo:agentConnector unless you already run an A2A 1.0 server: Even
+though an ecosystem blog reported GA on September 28, 202622, official docs note a
+55-second runtime cap, Jira-only context, changed @mention system-user behavior, and
+failures for non-contributor testers on non-production apps, while forum threads cited
+FRGEAP-2077 validation blocks25. Native rovo:agent + rovo:skill targets the same bonus
+cleanly4.
+4.​ Do NOT pursue the Best Marketplace Published App bonus starting from December
+5: With ~17 days left until December 22, official 10–15 business day review windows and
+empirical delays (14-day single-vendor median up to 31 days on goingstellar.ro, or 40–45
+days reported on r/atlassian) plus Teamwork Graph Preview constraints make
+Marketplace approval before deadline highly improbable5.
+5.​ Do NOT build around Forge LLM API calls or raw runtime Cypher: Forge LLM usage
+receives no bonus credit in Codegeist 2026, and Teamwork Graph refuses ad-hoc
+Cypher at request time while returning silent empty arrays if intermediate scopes are
+missing or queries omit company_operation naming6.
+6.​ Do NOT build or record your demo on a classic free *-dev site: Developer threads
+confirm Rovo Chat/Agents require a paid plan or Standard/Premium Cloud trial, and
+Teamwork Graph apps must be installed by an organization admin on a Jira-enabled
+site6.
+
+Sources Cited
+
+Inline ID
+
+URL / Source
+
+Evidence & Vintage
+Covered
+
+1
+
+https://codegeist2026.devp
+ost.com/
+
+Codegeist 2026 categories,
+theme, 20% judging rubric,
+sharing/video rules1
+
+12
+
+atlassian.com Codegeist
+2024 & 2025 winners;
+
+Winning projects (Frank,
+FleetOps, Sherlock Sync,
+
+codegeistxawr.devpost.co
+m/project-gallery
+
+PitStop, Runbook Rabbit,
+Compliant Workflows) and
+judging patterns12
+
+4
+
+https://codegeist2026.devp
+ost.com/rules and
+/details/dates
+
+Official Oct 27–Dec 22,
+2026 schedule, prize
+structure, bonus module
+eligibility, 1 Grand + 1 Bonus
+cap4
+
+2
+
+developer.atlassian.com
+Forge, Rovo, and Teamwork
+Graph reference docs
+
+actionVerb restrictions, 5
+MB action limit,
+context.accountId,
+rovo:mcp Preview rules &
+admin opt-in,
+rovo:agentConnector limits,
+55s timeout, TWG asUser()
+& silent scope failures2
+
+8
+
+community.developer.atlass
+ian.com
+
+RFC-137 rovo:skill design,
+FRGEAP-2077 validation
+errors, Rovo dev-site/Studio
+bugs, solo Marketplace
+review checklist8
+
+34
+
+https://github.com/atlassian/
+forge-skills
+
+Official Forge Skills Plugin,
+Forge MCP, and ADS MCP
+developer tooling34
+
+6
+
+developer.atlassian.com;
+leanzero.net; oneteem.com;
+forge5.io
+
+TWG Oct 15, 2026 Preview,
+company_operation HTTP
+200 trap, 25-row
+pagination, 128-call/20s
+limit, 0.8–2.6s/28–32s
+latencies, Oct 2
+rovo:skill/rovo:mcp Preview
+& Sep 28
+rovo:agentConnector GA
+report6
+
+33
+
+devpost.com/software/fide
+s-tjkhyf & baton-zrfxeo
+
+Early 2026 entrant notes on
+free *-dev site Rovo limits
+
+and rovo:mcp patterns33
+7
+
+developer.atlassian.com;
+goingstellar.ro;
+reddit.com/r/atlassian
+
+Official 10–15 business day
+review target vs.
+single-vendor Aug–Nov
+2026 14-day median (64%
+rejection rate, n=66 events)
+and 40–45 day timeout
+report7
+
+15
+
+reddit.com (r/agile,
+r/startups, r/programming,
+r/ExperiencedDevs,
+r/programmer);
+news.ycombinator.com
+
+Practitioner pain quotes on
+lost architectural "why,"
+100%-stale docs,
+unprioritized doc
+follow-ups, and
+Jira/Slack/Confluence
+search switching15
+
+Works cited
+1.​ Codegeist 2026: Build with context. Ship with confidence ... - Devpost,
+
+https://codegeist2026.devpost.com/
+
+2.​ Rovo MCP (Preview) - Atlassian Developer,
+
+https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovomcp/
+3.​ Rovo Agent - Atlassian Developer,
+https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovoagent/
+4.​ Codegeist 2026: Build with context. Ship with confidence ... - Devpost,
+https://codegeist2026.devpost.com/rules
+5.​ Codegeist 2026: Build with context. Ship with confidence. - Devpost,
+https://codegeist2026.devpost.com/details/dates
+6.​ Codegeist 2026: Atlassian Teamwork Graph API - LeanZero,
+https://leanzero.net/tutorials/atlassian-teamwork-graph-api-forge-rovo-agent
+7.​ App approval guidelines - Atlassian Marketplace,
+https://developer.atlassian.com/platform/marketplace/app-approval-guidelines/
+8.​ Ten Forge apps through Marketplace review as a solo developer,
+https://community.developer.atlassian.com/t/ten-forge-apps-through-marketpla
+ce-review-as-a-solo-developer-the-checklist-i-wish-id-had/103220
+9.​ Create your app listing on the Atlassian Marketplace,
+https://developer.atlassian.com/platform/marketplace/creating-a-marketplace-list
+ing/
+10.​How long marketplace review took us: Atlassian, Google Workspace,
+https://goingstellar.ro/research/app-marketplace-review-times-atlassian-google-
+
+workspace-shopify/
+11.​ Has Anyone Faced This With Atlassian Forge App Approval? I'm Stuck.,
+https://www.reddit.com/r/atlassian/comments/1pdaxim/has_anyone_faced_this_wi
+th_atlassian_forge_app/
+12.​Meet the Winners of Codegeist 2025: Atlassian Williams Racing,
+https://www.atlassian.com/blog/development/meet-the-winners-of-codegeist-2
+025-atlassian-williams-racing-edition
+13.​Codegeist 2025: Atlassian Williams Racing Edition - Devpost,
+https://codegeistxawr.devpost.com/project-gallery
+14.​The wait is over! Let the celebration begin for Codegeist 2024 winners,
+https://www.atlassian.com/blog/development/codegeist-2024-winners
+15.​How does your team answer "why did we build it this way?" OR new,
+https://www.reddit.com/r/agile/comments/1trn5ca/how_does_your_team_answer_
+why_did_we_build_it/
+16.​Why software engineers don't write documentation - it's bloody hard!,
+https://www.reddit.com/r/programming/comments/n12j03/why_software_enginee
+rs_dont_write_documentation/
+17.​Documentation is three years out of date and nobody has time to fix it,
+https://www.reddit.com/r/ExperiencedDevs/comments/1qejexx/documentation_is
+_three_years_out_of_date_and/
+18.​Left the software industry at the end of 2023; what has changed?,
+https://www.reddit.com/r/programmer/comments/1vrkp63/left_the_software_indu
+stry_at_the_end_of_2023/
+19.​AI handles incidents, engineers lose touch with their systems,
+https://news.ycombinator.com/item?id=49574167
+20.​1.Where does your “second brain” break down the most? At work my,
+https://news.ycombinator.com/item?id=46835507
+21.​Action - Atlassian Developer,
+https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovoaction/
+22.​TEEM360 #19: AEC trust | Atlassian - oneteem,
+https://www.oneteem.com/blog/teem360-16/teem360-19-aec-trust-rovo-mcp-f
+or-external-ai-and-forge-agent-skills-41
+23.​RFC-137-A: Forge Module for AI Skills,
+https://community.developer.atlassian.com/t/rfc-137-a-forge-module-for-ai-skills
+/100984
+24.​Latest Rovo topics - The Atlassian Developer Community,
+https://community.developer.atlassian.com/c/rovo/138
+25.​Rovo Agent Connector - Atlassian Developer,
+https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovoagent-connector/
+26.​How can I mention a forge app in a comment?,
+https://community.developer.atlassian.com/t/how-can-i-mention-a-forge-app-ina-comment/100467
+27.​Invocation limits - Forge - Atlassian Developer,
+
+https://developer.atlassian.com/platform/forge/limits-invocation/
+28.​Request to Expedite Forge Remote Agent Early Access — FRGEAP,
+https://community.developer.atlassian.com/t/request-to-expedite-forge-remoteagent-early-access-frgeap-2077/101859
+29.​Call the Teamwork Graph API - Forge - Atlassian Developer,
+https://developer.atlassian.com/platform/forge/call-the-teamwork-graph-api/
+30.​Connecting to Teamwork Graph - Atlassian Developer,
+https://developer.atlassian.com/platform/teamwork-graph/
+31.​Build a Teamwork Graph connector - Atlassian Developer,
+https://developer.atlassian.com/platform/forge/build-a-teamwork-graph-connect
+or/
+32.​Scopes - Teamwork Graph - Atlassian Developer,
+https://developer.atlassian.com/platform/teamwork-graph/scopes/
+33.​Fides | Devpost, https://devpost.com/software/fides-tjkhyf
+34.​GitHub - atlassian/forge-skills: The Forge Skills Plugin bundles,
+https://github.com/atlassian/forge-skills
+35.​Developer time is getting killed by context-scattering. Is this just us,
+https://www.reddit.com/r/startups/comments/1mbwnnz/developer_time_is_gettin
+g_killed_by/
+36.​Atlassian Teamwork Graph: The context engine behind your AI,
+https://www.atlassian.com/blog/company-news/teamwork-graph-team-26
+37.​Atlassian Teamwork Graph Explorer | forge5, https://forge5.io/teamwork-graph
+38.​Latest Rovo topics - The Atlassian Developer Community,
+https://community.developer.atlassian.com/c/rovo/138?page=1
+39.​Baton | Devpost, https://devpost.com/software/baton-zrfxeo
+40.​How do you prevent documentation from becoming tribal knowledge?,
+https://news.ycombinator.com/item?id=43676734
+
+
