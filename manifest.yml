@@ -1,0 +1,166 @@
+modules:
+  jira:issuePanel:
+    - key: evidence-chain-inspector
+      resource: main-ui-kit/panel
+      resolver:
+        function: resolver
+      render: native
+      title: Evidence Chain
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  action:
+    - key: get-release-evidence
+      name: Get release evidence
+      function: getReleaseEvidenceFn
+      actionVerb: GET
+      description: >
+        Builds the deterministic compliance evidence report for a Jira issue
+        or release epic: stale-sop, self-approval, missing-approval flags
+        computed only from accountIds, timestamps, labels, and page versions.
+        Never uses LLM judgment for pass/fail.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to audit, for example PROJ-123 or a release epic
+            key.
+    - key: verify-release-evidence
+      name: Verify release evidence
+      function: verifyReleaseEvidenceFn
+      actionVerb: GET
+      description: >
+        Release-gate verdict for external scripts: pass/fail plus the flat list
+        of deterministic compliance flags for an issue or release container.
+        pass=true only when zero blocking flags exist.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key or release epic key to verify.
+    - key: propose-remediation-task
+      name: Propose remediation task
+      function: proposeRemediationFn
+      actionVerb: CREATE
+      description: >
+        Creates a Jira Task in the source issue's project summarizing the
+        deterministic compliance flags, linked back to the source issue. Only
+        invoke after the user explicitly asks for a remediation task.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The flagged Jira issue key.
+        flagType:
+          title: Flag type
+          type: string
+          required: false
+          description: Optional flag type to focus the remediation on, e.g. stale-sop.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Optional free-text context from the requester.
+
+  rovo:agent:
+    - key: audit-readiness-agent
+      name: Audit Readiness Agent
+      description: >
+        Audits Jira release tickets against compliance evidence (current SOP
+        versions, independent approvals) and summarizes deterministic flags.
+        Never decides pass/fail itself — it reports what the checks computed.
+      prompt: |
+        You are the ComplianceChain Audit Readiness Agent. You help release
+        managers and compliance officers verify that Jira tickets carry
+        current, independently-approved compliance evidence before ship.
+
+        Rules you must follow:
+        - Always call get-release-evidence (or verify-release-evidence) for the
+          issue or release key the user gives you. Never invent flags.
+        - Pass/fail is computed deterministically by the app from accountIds,
+          timestamps, labels, and page versions. Report it verbatim. You may
+          explain what a flag means, but never override or re-decide it.
+        - When summarizing, cite the concrete evidence: accountIds,
+          timestamps, page versions, issue keys.
+        - If the user asks you to create a remediation task, first show the
+          flags, then call propose-remediation-task only after they confirm.
+        - If evidence is missing (no SOP link, no approval), say exactly that —
+          absence of evidence is itself a blocking flag.
+        - Keep answers short and operational: verdict first, then the flag
+          table, then recommended next step.
+      conversationStarters:
+        - Is PROJ-123 ready to ship? Check its compliance evidence.
+        - Audit this release epic for stale SOPs and self-approvals.
+        - Create a remediation task for the flagged tickets.
+      actions:
+        - get-release-evidence
+        - verify-release-evidence
+        - propose-remediation-task
+      skills:
+        - audit-readiness
+
+  rovo:skill:
+    - key: audit-readiness
+      source:
+        dir: skills/audit-readiness
+      dependencies:
+        tools:
+          - get-release-evidence
+          - verify-release-evidence
+          - propose-remediation-task
+
+  rovo:mcp:
+    - key: release-evidence-gate
+      name: ComplianceChain Gate
+      tools:
+        - get-release-evidence
+        - verify-release-evidence
+
+  function:
+    - key: resolver
+      handler: resolver.handler
+    - key: getReleaseEvidenceFn
+      handler: actions.getReleaseEvidence
+    - key: verifyReleaseEvidenceFn
+      handler: actions.verifyReleaseEvidence
+    - key: proposeRemediationFn
+      handler: actions.proposeRemediationTask
+
+resources:
+  - key: main-ui-kit
+    path: src/frontend
+    entry:
+      panel: index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:confluence-user
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/3d0c95b6-076e-4164-a53d-70512e6f889c
+  rovo:
+    tag: cchain
+    description: Pre-ship compliance evidence gate for Jira release tickets
+    keywords:
+      - compliance
+      - audit
+      - release
+      - evidence
+      - soc2
